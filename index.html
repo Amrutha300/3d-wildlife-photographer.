@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WildLens 3D — Wildlife Photographer Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316261f'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%232eb872'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%230b1310'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="shutter-flash"></div>
+  <div id="toast-container"></div>
+
+  <!-- MAIN MENU -->
+  <section id="main-menu" class="screen-overlay">
+    <div class="menu-card">
+      <div class="menu-eyebrow">OPEN-WORLD 3D EXPEDITION</div>
+      <h1>WildLens <span>3D</span></h1>
+      <p class="menu-subtitle">
+        Explore five living ecosystems, track elusive wildlife, master your telephoto lens, and build the ultimate natural history archive.
+      </p>
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-primary btn-lg">Start Expedition</button>
+        <div class="menu-grid-btns">
+          <button id="btn-menu-locations" class="btn-secondary">5 Locations</button>
+          <button id="btn-menu-gallery" class="btn-secondary">Photo Gallery</button>
+          <button id="btn-menu-guide" class="btn-secondary">Field Guide</button>
+          <button id="btn-menu-settings" class="btn-secondary">Settings</button>
+        </div>
+      </div>
+      <div class="menu-footer">
+        <span>Desktop: WASD + Mouse + C/Click</span>
+        <span>Mobile: Touch Joystick + Look</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY HUD -->
+  <section id="gameplay-hud" class="hud-layer hidden">
+    <div class="hud-top">
+      <div class="hud-panel hud-location">
+        <div class="loc-title-row">
+          <strong id="hud-biome-name">African Safari</strong>
+          <span id="hud-level" class="pill-level">Lv.1</span>
+        </div>
+        <div id="hud-biome-sub" class="hud-sub">Golden Savanna & Watering Holes</div>
+        <div class="xp-bar"><div id="hud-xp-fill"></div></div>
+        <div class="env-badges">
+          <button id="btn-cycle-time" class="env-btn" title="Advance Time of Day">
+            ☀ <span id="hud-time-badge">Daylight</span>
+          </button>
+          <button id="btn-cycle-weather" class="env-btn" title="Cycle Weather">
+            ☁ <span id="hud-weather-badge">Clear Sky</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-radar" title="Nearby Wildlife Radar (Amber = New, Emerald = Discovered)">
+        <div class="radar-ring"></div>
+        <div class="radar-center"></div>
+        <div id="radar-blips"></div>
+        <span class="radar-label">N</span>
+      </div>
+
+      <div class="hud-right-group">
+        <div class="hud-panel hud-stats">
+          <div class="stat-pill">🪙 <strong id="hud-coins">80</strong></div>
+          <div class="stat-pill">★ <strong id="hud-score">0</strong></div>
+        </div>
+        <div class="hud-toolbar">
+          <button id="btn-hud-camera" class="tool-btn accent" title="Camera Mode (C)">📷 Camera</button>
+          <button id="btn-hud-gallery" class="tool-btn" title="Gallery (G)">🖼 Gallery</button>
+          <button id="btn-hud-guide" class="tool-btn" title="Missions & Field Guide">📖 Journal</button>
+          <button id="btn-hud-shop" class="tool-btn" title="Upgrades Shop">⚙ Gear</button>
+          <button id="btn-hud-map" class="tool-btn" title="Locations (M)">🗺 Map</button>
+          <button id="btn-hud-pause" class="tool-btn" title="Pause (Esc)">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-panel hud-mission">
+        <div class="hm-top">
+          <span class="hm-label">ACTIVE MISSION</span>
+          <strong id="hud-mission-progress">0/3</strong>
+        </div>
+        <div id="hud-mission-title" class="hm-title">Savanna Welcome</div>
+        <div id="hud-mission-desc" class="hm-desc">Photograph 3 different animals in the African Safari.</div>
+      </div>
+
+      <div id="desktop-hints" class="hud-panel hud-hints">
+        <span><b>WASD</b> Move</span>
+        <span><b>Shift</b> Run</span>
+        <span><b>Space</b> Jump/Dive</span>
+        <span><b>Drag</b> Look</span>
+        <span><b>C / R-Click</b> Aim</span>
+        <span><b>Click / F</b> Snap</span>
+      </div>
+    </div>
+
+    <div id="photo-result-card" class="photo-result hidden"></div>
+  </section>
+
+  <!-- CAMERA VIEWFINDER -->
+  <section id="camera-viewfinder" class="viewfinder-layer hidden">
+    <div class="vf-grid">
+      <div class="vf-line v1"></div>
+      <div class="vf-line v2"></div>
+      <div class="vf-line h1"></div>
+      <div class="vf-line h2"></div>
+    </div>
+
+    <div class="vf-top-bar">
+      <div class="vf-telemetry">REC ● RAW · 1/1000s · f/2.8 · ISO 200</div>
+      <div id="vf-subject-badge" class="vf-subject">Scanning Wildlife...</div>
+      <button id="vf-btn-exit" class="btn-secondary btn-sm">Exit (C)</button>
+    </div>
+
+    <div id="vf-reticle" class="vf-reticle">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <div class="vf-dot"></div>
+    </div>
+
+    <div class="vf-bottom-bar">
+      <div class="vf-meter">
+        <span>ZOOM <strong id="vf-zoom-val">1.0x</strong></span>
+        <div class="vf-zoom-btns">
+          <button id="vf-btn-zoom-out" class="vf-mini-btn">−</button>
+          <button id="vf-btn-zoom-in" class="vf-mini-btn">+</button>
+        </div>
+      </div>
+
+      <div class="vf-actions">
+        <button id="vf-btn-focus" class="vf-focus-btn">AF (R)</button>
+        <button id="vf-btn-snap" class="vf-shutter-btn" title="Capture Photo (Click / F)"></button>
+      </div>
+
+      <div class="vf-meter">
+        <span>SHARPNESS <strong id="vf-focus-val">100%</strong></span>
+        <div class="vf-focus-bar"><div id="vf-focus-fill"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE / TABLET TOUCH CONTROLS -->
+  <section id="mobile-controls" class="mobile-layer hidden">
+    <div id="joystick-zone" class="joystick-zone">
+      <div id="joystick-knob" class="joystick-knob"></div>
+    </div>
+    <div class="mobile-actions">
+      <button id="mob-jump" class="mob-btn">Jump</button>
+      <button id="mob-cam" class="mob-btn accent">Aim</button>
+      <button id="mob-snap" class="mob-btn snap">Snap</button>
+    </div>
+  </section>
+
+  <!-- PAUSE SCREEN -->
+  <section id="pause-screen" class="screen-overlay hidden">
+    <div class="menu-card compact">
+      <h2>Expedition Paused</h2>
+      <div class="pause-stack">
+        <button id="btn-resume" class="btn-primary">Resume Expedition</button>
+        <button id="btn-pause-gallery" class="btn-secondary">Photo Gallery</button>
+        <button id="btn-pause-map" class="btn-secondary">Switch Location</button>
+        <button id="btn-pause-settings" class="btn-secondary">Settings</button>
+        <button id="btn-pause-menu" class="btn-danger">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VICTORY SCREEN -->
+  <section id="victory-screen" class="screen-overlay hidden">
+    <div class="menu-card victory-card">
+      <div class="menu-eyebrow">GRAND EXPEDITION COMPLETE</div>
+      <h2>Master Wildlife Photographer!</h2>
+      <p class="menu-subtitle">
+        You explored every ecosystem across the globe and captured unforgettable wildlife moments.
+      </p>
+      <div id="victory-stats" class="victory-stats"></div>
+      <div class="menu-actions">
+        <button id="btn-victory-continue" class="btn-primary btn-lg">Continue Exploring</button>
+        <button id="btn-victory-gallery" class="btn-secondary">View Photo Archive</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REUSABLE MODAL OVERLAY -->
+  <section id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modal-title">Modal</h2>
+        <button id="btn-modal-close" class="close-x" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
