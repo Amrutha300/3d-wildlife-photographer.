@@ -1,0 +1,12 @@
+{
+  "name": "wildlens-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WildLens 3D - Open-World Wildlife Photographer Adventure Game",
+  "scripts": {
+    "build": "mkdir -p dist/vendor && cp -r index.html css js dist/ && cp node_modules/three/build/three.module.min.js dist/vendor/three.module.js"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

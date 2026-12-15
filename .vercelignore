@@ -1,0 +1,4 @@
+server.py
+start_game.bat
+*.log
+__pycache__/
